@@ -1,0 +1,13 @@
+dataset,transactions,max_support,total_rare,sensitive_count,variant,hf_percent,mc,se,ghost_rare,distortion_percent,deleted_items,runtime_s,memory_mb
+online_retail_sample.csv,316,0.0100,1747,10,random,0.00,6,13,2,0.71,7,0.0620,5.54
+online_retail_sample.csv,316,0.0100,1747,10,min_cost,0.00,6,17,3,0.61,6,0.0280,9.65
+online_retail_sample.csv,316,0.0100,1747,10,max_coverage,0.00,6,17,3,0.61,6,0.0240,5.41
+online_retail_sample.csv,316,0.0100,1747,10,hybrid_optimal,0.00,6,17,3,0.61,6,0.0570,9.45
+retail_spmf_2k.txt,2000,0.0100,4011,10,random,0.00,16,27,1,0.21,18,0.4350,2.84
+retail_spmf_2k.txt,2000,0.0100,4011,10,min_cost,0.00,16,14,1,0.19,16,0.5090,1.67
+retail_spmf_2k.txt,2000,0.0100,4011,10,max_coverage,0.00,16,16,0,0.19,16,0.3890,8.16
+retail_spmf_2k.txt,2000,0.0100,4011,10,hybrid_optimal,0.00,16,14,1,0.19,16,0.4810,1.86
+dense_spmf_1k.txt,1000,0.0500,3143,10,random,0.00,17,2,2,0.22,18,0.2150,0.35
+dense_spmf_1k.txt,1000,0.0500,3143,10,min_cost,0.00,17,0,2,0.21,17,0.1900,4.3
+dense_spmf_1k.txt,1000,0.0500,3143,10,max_coverage,0.00,17,0,1,0.21,17,0.1840,13.41
+dense_spmf_1k.txt,1000,0.0500,3143,10,hybrid_optimal,0.00,17,0,2,0.21,17,0.2040,10.64

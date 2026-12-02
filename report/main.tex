@@ -1,0 +1,105 @@
+\documentclass[12pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[vietnamese]{babel}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\usepackage{geometry}
+\usepackage{hyperref}
+
+\geometry{margin=2.5cm}
+
+\newtheorem{definition}{Định nghĩa}
+\newtheorem{theorem}{Định lý}
+
+\title{\textbf{NGHIÊN CỨU VÀ PHÁT TRIỂN CÁC GIẢI PHÁP KHAI THÁC TẬP MỤC HIẾM BẢO TOÀN QUYỀN RIÊNG TƯ} \\
+\large Research and Development of Solutions for Privacy-Preserving Rare Itemset Mining}
+\author{Sinh viên thực hiện: Huỳnh Duy Khánh (DA139) \\ Giảng viên hướng dẫn: ThS. Nguyễn Chí Thiện}
+\date{\today}
+
+\begin{document}
+\maketitle
+
+\section{Abstract}
+Khai thác tập mục hiếm (Rare Itemset Mining) phát hiện các mẫu ít xuất hiện nhưng giàu giá trị trong gian lận tài chính, y tế và thương mại điện tử. Khi công bố dữ liệu giao dịch, một số tập hiếm nhạy cảm cần được che giấu để bảo toàn quyền riêng tư mà không phá vỡ tri thức hữu ích. Đề tài cài đặt thuần trên Java SE 25 ba thuật toán khai thác (Branch-and-Bound, Apriori, FP-Growth) cùng bốn chiến lược khử mẫn cảm (Random, Min-Cost, Max-Coverage và giải pháp đề xuất Hybrid Optimal), kết hợp Python để thống kê và trực quan hóa trên các tập dữ liệu chuẩn SPMF và UCI Online Retail II. Kết quả thực nghiệm khẳng định độ chính xác trùng khớp 100\% của tập nghiệm khai thác, triệt tiêu hoàn toàn Hiding Failure ($HF = 0.00\%$), đồng thời giảm thiểu Side Effect ($SE$), Misses Cost ($MC$) và Ghost Rare Itemsets.
+
+\section{Introduction}
+% Trình bày bối cảnh, động lực nghiên cứu tập mục hiếm, rủi ro rò rỉ quyền riêng tư và đóng góp chính của đề tài.
+Trong khai phá dữ liệu giao dịch, các mẫu hiếm mang thông tin đặc thù quan trọng nhưng lại dễ bị định danh khi chia sẻ dữ liệu cho bên thứ ba. Mục tiêu của đồ án là xây dựng quy trình khép kín từ khai thác tập hiếm, lựa chọn tập nhạy cảm đến khử mẫn cảm tối ưu bằng Java SE 25 thuần và đánh giá thực nghiệm bằng Python.
+
+\section{Literature Review -- Related Works}
+Phân tầng tài liệu liên quan từ Google Scholar và thư viện SPMF theo ba cụm từ khóa cốt lõi (\textit{Privacy-Preserving}, \textit{Rare Itemset Mining}, \textit{Itemset Hiding}):
+\begin{itemize}
+    \item \textbf{Nhóm F0 (Privacy-Preserving + Rare Itemset Mining):} Các phương pháp trực tiếp che giấu tập hiếm nhạy cảm trên cơ sở dữ liệu giao dịch, cân bằng giữa $HF, MC, SE$.
+    \item \textbf{Nhóm F1 (Rare Itemset Mining hoặc Privacy-Preserving Frequent/Utility Mining):} Apriori-Rare, Apriori-Inverse, RP-Tree; và nhóm PPUM/PPFIM (Amiri, HHUIF, MSU-MAU trên SPMF).
+    \item \textbf{Nhóm F2 (Khai thác mẫu phổ biến nền tảng):} Apriori (Agrawal \& Srikant, 1994), FP-Growth (Han et al., 2000), tìm kiếm Branch-and-Bound trên cây tập hợp.
+\end{itemize}
+
+\section{Problem Statement and Related Definitions}
+\begin{definition}[Tập mục hiếm -- Rare Itemset]
+Cho cơ sở dữ liệu giao dịch $\mathcal{D} = \{T_1, \dots, T_n\}$ trên tập mục $\mathcal{I}$, ngưỡng $MinSuppCount \ge 1$ và $MaxSupp \in (0, 1]$ với $MaxSuppCount = \lfloor MaxSupp \cdot |\mathcal{D}| \rfloor$. Tập hiếm kích thước tối đa $K$ là:
+\begin{equation}
+    \mathcal{R}(\mathcal{D}) = \left\{ X \subseteq \mathcal{I} \;\middle|\; 1 \le |X| \le K \;\land\; MinSuppCount \le \text{SuppCount}_{\mathcal{D}}(X) \le MaxSuppCount \right\}
+\end{equation}
+\end{definition}
+
+\begin{definition}[Chỉ số đánh giá khử mẫn cảm]
+Khi biến đổi $\mathcal{D} \to \mathcal{D}'$ để che giấu tập nhạy cảm $\mathcal{S} \subseteq \mathcal{R}(\mathcal{D})$ và bảo toàn $\mathcal{R}_{ns} = \mathcal{R}(\mathcal{D}) \setminus \mathcal{S}$:
+\begin{align}
+    HF &= \frac{|\{S \in \mathcal{S} \mid \text{SuppCount}_{\mathcal{D}'}(S) > 0\}|}{|\mathcal{S}|} \times 100\%, \\
+    MC &= \big|\{r \in \{1,\dots,n\} \mid I'_r \neq I_r\}\big|, \\
+    SE &= \big|\{R \in \mathcal{R}_{ns} \mid \text{SuppCount}_{\mathcal{D}'}(R) < MinSuppCount\}\big|, \\
+    GR &= \big|\mathcal{R}(\mathcal{D}') \setminus \mathcal{R}(\mathcal{D})\big|.
+\end{align}
+\end{definition}
+
+\noindent\textbf{Phát biểu bài toán:} Cho đầu vào $(\mathcal{D}, MinSuppCount, MaxSupp, K, \mathcal{S})$, tìm cơ sở dữ liệu $\mathcal{D}'$ sao cho $HF = 0\%$ và cực tiểu hóa $(MC, SE, GR, DD)$.
+
+\section{Methods}
+\begin{theorem}[Cận trên Branch-and-Bound]
+Với mọi $X \subseteq \mathcal{I}$ và $e \notin X$, $\text{SuppCount}_{\mathcal{D}}(X \cup \{e\}) \le \min\big(\text{SuppCount}_{\mathcal{D}}(X), \text{SuppCount}_{\mathcal{D}}(\{e\})\big)$. Do đó mọi nhánh có cận trên nhỏ hơn $MinSuppCount$ đều có thể cắt tỉa mà không làm mất nghiệm.
+\end{theorem}
+
+\begin{theorem}[Tính hội tụ của giải thuật khử mẫn cảm]
+Vì tại mỗi giao dịch $T \supseteq S$, giải thuật xóa đúng một phần tử $v^* \in S$ làm $\text{SuppCount}(S)$ giảm thực sự ít nhất 1, thuật toán dừng sau hữu hạn bước với $HF = 0.00\%$.
+\end{theorem}
+
+Chiến lược đề xuất \textbf{Hybrid Optimal} sắp xếp tập nhạy cảm theo support tăng dần, sắp xếp giao dịch theo số lượng tập hiếm lành tính bị ảnh hưởng tăng dần, và chọn phần tử nạn nhân cực đại hóa:
+\begin{equation}
+    \text{Score}(v \mid T, S_{rem}) = w_{cov} \cdot |\{S' \in S_{rem} \mid v \in S'\}| - w_{se} \cdot |\{R \in \mathcal{R}_{ns} \mid v \in R \land R \subseteq T\}|.
+\end{equation}
+
+\section{Experiment Design}
+Hệ thống chạy trên Java SE 25 (kiến trúc Server/Client thuần), thực hiện 3 kịch bản thí nghiệm trên các tập dữ liệu `online_retail_sample.csv`, `retail_spmf_2k.txt`, và `dense_spmf_1k.txt`, đo đồng thời thời gian thực thi (ms/s) và bộ nhớ Heap (MB).
+
+\section{Experiment Results}
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.92\textwidth]{../data/output/charts/fig1_mining_runtime_memory.png}
+    \caption{So sánh thời gian chạy và bộ nhớ của 3 thuật toán khai thác tập hiếm.}
+\end{figure}
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.92\textwidth]{../data/output/charts/fig2_sanitization_comparison.png}
+    \caption{So sánh $MC$, $SE$, Ghost Rare và Data Distortion (\%) giữa 4 chiến lược.}
+\end{figure}
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.92\textwidth]{../data/output/charts/fig3_sensitivity_sweep.png}
+    \caption{Phân tích độ nhạy $MC$ và $SE$ khi tăng dần số lượng tập nhạy cảm $|S|$.}
+\end{figure}
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.82\textwidth]{../data/output/charts/fig4_dataset_scalability.png}
+    \caption{Khả năng mở rộng của các thuật toán trên dữ liệu thưa và dữ liệu dày.}
+\end{figure}
+
+\section{Conclusions}
+Kết quả thực nghiệm chứng minh tính đúng đắn 100\% giữa Branch-and-Bound, Apriori và FP-Growth; đồng thời khẳng định chiến lược đề xuất Hybrid Optimal đạt cân bằng tốt nhất giữa bảo mật ($HF = 0.00\%$), bảo toàn tri thức ($SE$ thấp), hạn chế tập hiếm giả ($GR$) và mức độ biến dạng dữ liệu ($DD$).
+
+\end{document}

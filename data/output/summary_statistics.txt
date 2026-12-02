@@ -1,0 +1,32 @@
+========================================================================
+ PPRIM-EXPLORER: BANG THONG KE TOM TAT KET QUA THUC NGHIEM (PYTHON)
+========================================================================
+
+[1] Kiem chung tinh nhat quan 3 thuat toan khai thac:
+- Tong so cau hinh kiem thu: 36
+- Ty le khop tap nghiem 100%: 100.00%
+
+[2] Thong ke trung binh Runtime (ms) & Memory (MB) theo thuat toan:
+                  runtime_ms  memory_mb
+algorithm                              
+Apriori              861.922      8.198
+Branch-and-Bound     873.071      4.665
+FP-Growth             28.097      7.205
+
+
+[3] So sanh trung binh cac bien the khu man cam (Exp 2):
+                hf_percent    mc      se  ghost_rare  distortion_percent  runtime_s  memory_mb
+variant                                                                                       
+hybrid_optimal         0.0  13.0  10.333       2.000               0.337      0.247      7.317
+max_coverage           0.0  13.0  11.000       1.333               0.337      0.199      8.993
+min_cost               0.0  13.0  10.333       2.000               0.337      0.242      5.207
+random                 0.0  13.0  14.000       1.667               0.380      0.237      2.910
+
+
+[4] Gia tri cuc dai tai |S| lon nhat trong khao sat do nhay (Exp 3):
+       variant  mc  se  ghost_rare  distortion_percent
+        random  33  34           1                0.41
+      min_cost  33  26           1                0.39
+  max_coverage  33  25           0                0.39
+hybrid_optimal  33  28           0                0.39
+
